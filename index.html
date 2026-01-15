@@ -1,0 +1,2839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSI Mineral Exploration Guidelines 2018 - Interactive Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .search-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 10px rgba(118, 75, 162, 0.3);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content-area {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            min-height: 600px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .mineral-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .mineral-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .mineral-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .mineral-card h4 {
+            color: #764ba2;
+            margin-top: 15px;
+            margin-bottom: 8px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+        }
+
+        .info-box h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .exploration-stage {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .exploration-stage h4 {
+            color: #2d3436;
+            margin-bottom: 10px;
+        }
+
+        ul, ol {
+            margin-left: 25px;
+            margin-top: 10px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .accordion {
+            margin: 20px 0;
+        }
+
+        .accordion-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            padding: 15px;
+            cursor: pointer;
+            background: #e9ecef;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .accordion-header:hover {
+            background: #dee2e6;
+        }
+
+        .accordion-content {
+            padding: 0 15px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .accordion-content.active {
+            padding: 15px;
+            max-height: 2000px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .stat-box h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-box p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: #667eea;
+            color: white;
+            font-size: 0.85em;
+            margin: 5px 5px 5px 0;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .tabs {
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🗺️ GSI Mineral Exploration Guidelines 2018</h1>
+            <p>Interactive Dashboard for Part 2: Iron Ore, Manganese, Chromite, Gold, PGE, Diamond & Gemstones</p>
+        </header>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Search for minerals, techniques, exploration stages, or any term...">
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('overview')">Overview</button>
+            <button class="tab-button" onclick="showTab('iron')">Iron Ore</button>
+            <button class="tab-button" onclick="showTab('manganese')">Manganese</button>
+            <button class="tab-button" onclick="showTab('chromite')">Chromite</button>
+            <button class="tab-button" onclick="showTab('gold')">Gold</button>
+            <button class="tab-button" onclick="showTab('pge')">PGE</button>
+            <button class="tab-button" onclick="showTab('diamond')">Diamond</button>
+            <button class="tab-button" onclick="showTab('gemstones')">Gemstones</button>
+            <button class="tab-button" onclick="showTab('techniques')">Exploration Techniques</button>
+        </div>
+
+        <div class="content-area">
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content active">
+                <h2>📊 Document Overview</h2>
+                
+                <div class="info-grid">
+                    <div class="stat-box">
+                        <h3>8</h3>
+                        <p>Mineral Types Covered</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3>3</h3>
+                        <p>Exploration Stages (G4, G3, G2)</p>
+                    </div>
+                    <div class="stat-box">
+                        <h3>Multiple</h3>
+                        <p>Investigation Techniques</p>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px; color: #667eea;">Minerals Covered in This Document</h3>
+                <div class="info-grid">
+                    <div class="info-box">
+                        <h4>⚫ Iron Ore</h4>
+                        <p>Primary deposits: BIF (Banded Iron Formation). Major states: Odisha, Karnataka, Chhattisgarh</p>
+                    </div>
+                    <div class="info-box">
+                        <h4>⚪ Manganese</h4>
+                        <p>Syngenetic & replacement deposits. Major states: Odisha, Karnataka, MP</p>
+                    </div>
+                    <div class="info-box">
+                        <h4>🟢 Chromite</h4>
+                        <p>Ultramafic complex associations. Major states: Odisha (98.6% of resources)</p>
+                    </div>
+                    <div class="info-box">
+                        <h4>🟡 Gold</h4>
+                        <p>Orogenic deposits in greenstone belts. Multiple deposit types covered</p>
+                    </div>
+                    <div class="info-box">
+                        <h4>⚪ Platinum Group Elements</h4>
+                        <p>Layered ultramafic-mafic complexes. Baula-Nausahi, Sittampundi</p>
+                    </div>
+                    <div class="info-box">
+                        <h4>💎 Diamond</h4>
+                        <p>Primary (kimberlite/lamproite) & secondary (alluvial) deposits</p>
+                    </div>
+                    <div class="info-box">
+                        <h4>💠 Gemstones</h4>
+                        <p>Various types including corundum, beryl, garnet. Eastern Ghats Mobile Belt</p>
+                    </div>
+                    <div class="info-box">
+                        <h4>🔵 Base Metals</h4>
+                        <p>Copper, Lead, Zinc exploration guidelines</p>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px; color: #667eea;">Key Exploration Stages</h3>
+                <div class="exploration-stage">
+                    <h4>G4 - Reconnaissance Survey</h4>
+                    <p>Regional surveys covering tens to hundreds of square kilometers. Identifies areas of enhanced mineral potential using geological, geophysical, geochemical, and remote sensing studies.</p>
+                </div>
+                <div class="exploration-stage">
+                    <h4>G3 - Preliminary Exploration</h4>
+                    <p>Systematic search over small areas (less than a square kilometer). Detailed mapping, pitting/trenching, systematic drilling pattern. Spacing: 400-800m for iron ore, varies by mineral type.</p>
+                </div>
+                <div class="exploration-stage">
+                    <h4>G2 - General Exploration</h4>
+                    <p>Initial delineation of identified deposit. Outcrop scale mapping, systematic drilling (100-200m spacing), evaluation of mineral quantity and quality, beneficiation tests.</p>
+                </div>
+            </div>
+
+            <!-- Iron Ore Tab -->
+            <div id="iron" class="tab-content">
+                <h2>⚫ Iron Ore Exploration</h2>
+                
+                <div class="mineral-card">
+                    <h3>Global & Indian Resources</h3>
+                    <h4>Global Production Leaders (2016)</h4>
+                    <table>
+                        <tr>
+                            <th>Country</th>
+                            <th>Production (Million tonnes)</th>
+                            <th>Reserves (Million tonnes)</th>
+                        </tr>
+                        <tr>
+                            <td>Australia</td>
+                            <td>825</td>
+                            <td>52,000</td>
+                        </tr>
+                        <tr>
+                            <td>Brazil</td>
+                            <td>391</td>
+                            <td>23,000</td>
+                        </tr>
+                        <tr>
+                            <td>China</td>
+                            <td>353</td>
+                            <td>21,000</td>
+                        </tr>
+                        <tr>
+                            <td>India</td>
+                            <td>160</td>
+                            <td>8,100</td>
+                        </tr>
+                    </table>
+
+                    <h4>Indian Resources</h4>
+                    <ul>
+                        <li><strong>Total Recoverable Reserves:</strong> 9,602 million tonnes hematite + 3,408 million tonnes magnetite</li>
+                        <li><strong>Top States:</strong> Odisha (1st), Karnataka (2nd), Chhattisgarh (3rd), Goa (4th)</li>
+                        <li><strong>Major Mines:</strong> Gorumahisani, Kiriburu, Bailadila, Kudremukh</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Deposit Types</h3>
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>1. Banded Iron Formation (BIF) - Primary Type</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Description:</strong> Pre-Cambrian age, similar to Lake Superior deposits (USA), Itabirite (Brazil)</p>
+                                <p><strong>Indian Names:</strong> BHQ (Banded Hematite Quartzite), BMQ (Banded Magnetite Quartzite)</p>
+                                <p><strong>Classification:</strong></p>
+                                <ul>
+                                    <li><strong>Algoma Type:</strong> Archaean age, thin banding, associated with volcanic rocks</li>
+                                    <li><strong>Superior Type:</strong> Proterozoic, laterally extensive, associated with clastic sediments</li>
+                                </ul>
+                                <p><strong>Major Ore Minerals:</strong> Hematite, Magnetite</p>
+                                <p><strong>Production:</strong> >90% of India's iron ore comes from BIF</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>2. Sedimentary Iron Ore (Bog Iron)</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Composition:</strong> Siderite and Limonitic</p>
+                                <p><strong>Location:</strong> Lower Gondwana coalfields (Jharkhand, West Bengal), Tertiary formations (Assam, Himalayas)</p>
+                                <p><strong>Characteristics:</strong> Heterogeneous grade, irregular bodies in stream beds, bogs and marshes</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>3. Laterite Ores</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Origin:</strong> Sub-aerial alteration of rocks under humid tropical conditions</p>
+                                <p><strong>Parent Rocks:</strong> Gneisses, schists, basic lava</p>
+                                <p><strong>Characteristics:</strong> Nodular red/yellow/brown hematite and goethite</p>
+                                <p><strong>Location:</strong> Deccan Traps, Western Ghats, Chotanagpur plateau</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>4. Magmatic Activity Related Ores</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Type:</strong> Apatite-magnetite rock</p>
+                                <p><strong>Location:</strong> Copper belt of Singhbhum</p>
+                                <p><strong>Associated with:</strong> Precambrian diastrophic cycle</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>5. Titaniferous & Vanadiferous Magnetites</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Location:</strong> SE Singhbhum (Jharkhand), Mayurbhanj & Keonjhar (Odisha), Hassan (Karnataka)</p>
+                                <p><strong>Host Rocks:</strong> Gabbroid and ultra-basic rocks</p>
+                                <p><strong>Grade:</strong> 52.94-54.66% Fe, 14.5-19.67% TiO₂, 0.5-0.6% V₂O₅</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Exploration Techniques</h3>
+                    <h4>Remote Sensing</h4>
+                    <ul>
+                        <li>ASTER multi-spectral images for seamless geological mapping</li>
+                        <li>SWIR data for iron variation mapping</li>
+                        <li>Lineament mapping for structural controls</li>
+                    </ul>
+
+                    <h4>Geophysical Studies</h4>
+                    <ul>
+                        <li><strong>Magnetic Survey:</strong> Primary method for magnetite deposits (strong magnetic response). Feeble response for hematite unless BIFs with magnetite bands present</li>
+                        <li><strong>Gravity Survey:</strong> Helps delineate dimensions due to density contrast</li>
+                        <li><strong>Applications:</strong> Interpret faults, folds, structural features controlling mineralization</li>
+                    </ul>
+
+                    <h4>Sampling Methods</h4>
+                    <ul>
+                        <li><strong>BRS (Bed Rock Sampling):</strong> At mineralized zones</li>
+                        <li><strong>Chip Sampling:</strong> Rapid assessment, suitable intervals</li>
+                        <li><strong>Channel Sampling:</strong> Most reliable standard method, 3-6cm wide, 1cm thick</li>
+                        <li><strong>Pit Sampling:</strong> For soil-covered areas</li>
+                        <li><strong>Drill Core Sampling:</strong> 1m intervals for bedded deposits, 0.5m for lensoidal/vein types</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Drilling Grid Specifications</h3>
+                    <table>
+                        <tr>
+                            <th>Deposit Type</th>
+                            <th>G4 Stage</th>
+                            <th>G3 Stage</th>
+                            <th>G2 Stage</th>
+                        </tr>
+                        <tr>
+                            <td>Bedded Stratiform (Regular)</td>
+                            <td>Scout drilling if necessary</td>
+                            <td>800-400m or closer</td>
+                            <td>200m or closer</td>
+                        </tr>
+                        <tr>
+                            <td>Bedded Stratiform (Irregular)</td>
+                            <td>Scout drilling if necessary</td>
+                            <td>400m or closer</td>
+                            <td>100-200m or closer</td>
+                        </tr>
+                        <tr>
+                            <td>Lenticular/En echelon</td>
+                            <td>Scout drilling if necessary</td>
+                            <td>200-100m or closer</td>
+                            <td>100-50m or closer</td>
+                        </tr>
+                    </table>
+                    <p style="margin-top: 10px;"><strong>Note:</strong> Shallow deposits up to 6m depth may suffice with pitting. Abiotic geo-environmental, geo-technical, and bulk beneficiation studies at G2 stage. 10% check samples recommended at G2.</p>
+                </div>
+            </div>
+
+            <!-- Manganese Tab -->
+            <div id="manganese" class="tab-content">
+                <h2>⚪ Manganese Exploration</h2>
+                
+                <div class="mineral-card">
+                    <h3>Global & Indian Resources</h3>
+                    <h4>Global Production (2016)</h4>
+                    <table>
+                        <tr>
+                            <th>Country</th>
+                            <th>Production (000 tonnes)</th>
+                            <th>Reserves (000 tonnes)</th>
+                        </tr>
+                        <tr>
+                            <td>South Africa</td>
+                            <td>4,700</td>
+                            <td>200,000 (78% world)</td>
+                        </tr>
+                        <tr>
+                            <td>Brazil</td>
+                            <td>1,100</td>
+                            <td>116,000</td>
+                        </tr>
+                        <tr>
+                            <td>Australia</td>
+                            <td>2,500</td>
+                            <td>91,000</td>
+                        </tr>
+                        <tr>
+                            <td>India</td>
+                            <td>950</td>
+                            <td>52,000</td>
+                        </tr>
+                        <tr>
+                            <td>China</td>
+                            <td>3,000</td>
+                            <td>43,000</td>
+                        </tr>
+                    </table>
+
+                    <h4>Indian Resources (as on 1.4.2013)</h4>
+                    <ul>
+                        <li><strong>Total Resources:</strong> 475 million tonnes</li>
+                        <li><strong>State-wise Distribution:</strong>
+                            <ul>
+                                <li>Odisha: 45% (top state)</li>
+                                <li>Karnataka: 20%</li>
+                                <li>Madhya Pradesh: 11%</li>
+                                <li>Maharashtra: 8%</li>
+                                <li>Goa: 7%</li>
+                                <li>Others: Andhra Pradesh, Jharkhand, Rajasthan, Gujarat, Telangana, West Bengal</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Applications & Uses</h3>
+                    <ul>
+                        <li><strong>Metallurgy (90-95% of production):</strong> Iron and steel production as ore and ferro-manganese</li>
+                        <li><strong>Steel Properties:</strong> Improves strength, toughness, hardness, workability</li>
+                        <li><strong>Functions:</strong> Deoxidizer, desulphurizer, eliminates blowholes in ingots</li>
+                        <li><strong>No Substitute:</strong> Manganese has no reasonable substitute in major applications</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Deposit Types in India</h3>
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>1. Syngenetic Gonditic Deposits</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Minerals:</strong> Spessartite-rhodonite-quartz association</p>
+                                <p><strong>Host Rocks:</strong> Metamorphosed rocks of Sausar Group</p>
+                                <p><strong>Location:</strong> Balaghat, Chhindwara, Jabalpur, Jhabua (MP); Bhandara, Nagpur (Maharashtra)</p>
+                                <p><strong>Characteristics:</strong> Associated with gondite layers</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>2. Syngenetic Reef Deposits (Kodurite-type)</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Minerals:</strong> Feldspar-spandite-apatite association</p>
+                                <p><strong>Host Rocks:</strong> Highly metamorphosed Kodurite suite</p>
+                                <p><strong>Location:</strong> Visakhapatnam, Srikakulam, Adilabad, Hyderabad (AP); Koraput, Bolangir (Odisha)</p>
+                                <p><strong>Nature:</strong> Hybrid origin</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>3. Replacement Deposits in Iron Ore Series</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Location:</strong> Jamda-Koira valley (Singhbhum-Odisha), Dharwars (Karnataka, Goa), Keonjhar, Sundargarh (Odisha)</p>
+                                <p><strong>Characteristics:</strong> Associated with iron ore formations</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>4. Lateritoid Deposits & Supergene Enrichments</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Nature:</strong> Secondary enrichment of all above deposit types</p>
+                                <p><strong>Formation:</strong> Weathering and supergene processes</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Geological Associations</h3>
+                    <p>Manganese deposits occur in association with:</p>
+                    <ul>
+                        <li><strong>Iron ore group:</strong> 2950-3200 Ma</li>
+                        <li><strong>Dharwar Supergroup:</strong> 2900-2600 Ma</li>
+                        <li><strong>Khondalite group:</strong> 2650-1600 Ma</li>
+                        <li><strong>Aravalli Supergroup:</strong> 950-1500 Ma</li>
+                        <li><strong>Champaner Supergroup:</strong> 950-1500 Ma</li>
+                        <li><strong>Sausar Group:</strong> 846-986 Ma</li>
+                        <li><strong>Gangpur Group:</strong> 846-945 Ma</li>
+                        <li><strong>Penganga Group:</strong> 846-945 Ma</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Geophysical Suitability</h3>
+                    <h4>Magnetic Survey</h4>
+                    <ul>
+                        <li>Anomaly range: up to 250nT</li>
+                        <li>Sharp variation in character and dipolar nature at contacts</li>
+                        <li>Dependent on depth, width, and host rock nature</li>
+                    </ul>
+
+                    <h4>Resistivity Survey</h4>
+                    <ul>
+                        <li>Corroborates magnetic survey evidence</li>
+                        <li>High resistivity zones at shallow depths in elevated areas</li>
+                    </ul>
+
+                    <h4>Gravity Survey</h4>
+                    <ul>
+                        <li>Density differences between ore and host rocks</li>
+                        <li>Shows gravity highs for manganese deposits</li>
+                        <li>Indicates structural trends: faults, fractures, discontinuities</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Exploration Grid Specifications</h3>
+                    <p><strong>Same as Iron Ore:</strong> Follow iron ore drilling grid specifications for different stages (G4, G3, G2)</p>
+                    <p><strong>Special Characteristics:</strong></p>
+                    <ul>
+                        <li>Lensoid to pocket type ore bodies</li>
+                        <li>Deceptive nature requires varied techniques</li>
+                        <li>Integrated approach essential</li>
+                        <li>Detailed exploration methods usually needed</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Chromite Tab -->
+            <div id="chromite" class="tab-content">
+                <h2>🟢 Chromite Exploration</h2>
+                
+                <div class="mineral-card">
+                    <h3>Global & Indian Resources</h3>
+                    <h4>Global Distribution (2016)</h4>
+                    <table>
+                        <tr>
+                            <th>Country</th>
+                            <th>Production (000 tonnes)</th>
+                            <th>Reserves (000 tonnes)</th>
+                        </tr>
+                        <tr>
+                            <td>Kazakhstan</td>
+                            <td>5,500</td>
+                            <td>230,000</td>
+                        </tr>
+                        <tr>
+                            <td>South Africa</td>
+                            <td>14,000</td>
+                            <td>200,000 (95% world)</td>
+                        </tr>
+                        <tr>
+                            <td>India</td>
+                            <td>3,200</td>
+                            <td>54,000</td>
+                        </tr>
+                        <tr>
+                            <td>Turkey</td>
+                            <td>3,500</td>
+                            <td>12,000</td>
+                        </tr>
+                    </table>
+
+                    <h4>Indian Resources (as on 1.4.2013)</h4>
+                    <ul>
+                        <li><strong>Total Resources:</strong> 322 million tonnes</li>
+                        <li><strong>Odisha:</strong> 98.6% of national chromite resources</li>
+                        <li><strong>Major Localities:</strong>
+                            <ul>
+                                <li>Sukinda ultramafic complex (Odisha)</li>
+                                <li>Baula-Nausahi complex (Odisha)</li>
+                                <li>Bhalukasoni, Ramgiri (Odisha)</li>
+                                <li>Sittampundi (Tamil Nadu) - low grade but consistent</li>
+                                <li>Minor occurrences: Karnataka, Goa, Maharashtra, Jharkhand</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Applications & Uses</h3>
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <h4>Metallurgical Industry</h4>
+                            <ul>
+                                <li>Low-carbon & high-carbon ferro-chrome</li>
+                                <li>Charge chrome production</li>
+                                <li>Stainless steel & special alloy steel additive</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Chemical Industry</h4>
+                            <ul>
+                                <li>Sodium bi-chromate production</li>
+                                <li>Source material for chromium-based chemicals</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Refractory Industry</h4>
+                            <ul>
+                                <li>High melting point: 1700-1900°C</li>
+                                <li>Chrome-mag bricks (50-55% chromite)</li>
+                                <li>Mag-chrome bricks (45-50% chromite)</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Key Properties</h4>
+                            <ul>
+                                <li>Resistance to corrosion</li>
+                                <li>Oxidation resistance</li>
+                                <li>Wear and galling resistance</li>
+                                <li>Enhanced hardenability</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Deposit Types & Occurrence</h3>
+                    <h4>Geological Settings in India</h4>
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>1. Archaean Greenstone Association</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Major Locations:</strong></p>
+                                <ul>
+                                    <li>Sukinda & Nausahi (Odisha) - Primary deposits</li>
+                                    <li>Sinduvalli & Byrapur (Karnataka)</li>
+                                    <li>Gondia & Ratnagiri (Maharashtra)</li>
+                                    <li>Roro & Jojohatu (Jharkhand)</li>
+                                    <li>Ponda & Dudsagar (Goa)</li>
+                                </ul>
+                                <p><strong>Characteristics:</strong> Stratiform type deposits</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>2. Proterozoic Granulite Association</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Major Locations:</strong></p>
+                                <ul>
+                                    <li>Kondapalli (Andhra Pradesh)</li>
+                                    <li>Sittampundi complex (Tamil Nadu)</li>
+                                </ul>
+                                <p><strong>Characteristics:</strong> Low grade but consistent chromitite layers in anorthositic and gabbroic rocks</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>3. Tertiary Ophiolite Association</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Locations:</strong> Manipur, Nagaland, Andaman & Nicobar Islands, Jammu & Kashmir</p>
+                                <p><strong>Nature:</strong> Podiform chromitites in ophiolite sequences</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h4>Host Rocks</h4>
+                    <ul>
+                        <li><strong>Primary:</strong> Chromiferous ultramafics, dunite-peridotite rocks</li>
+                        <li><strong>Associated:</strong> Gabbroic rocks, granitoids, gneisses, serpentinites</li>
+                        <li><strong>Tamil Nadu:</strong> Hornblende gneiss, migmatitic gneisses, charnockite patches</li>
+                    </ul>
+
+                    <h4>Structure</h4>
+                    <ul>
+                        <li>Lensoidal type deposits</li>
+                        <li>Controlled by earlier deformational events</li>
+                        <li>Pinching and swelling patterns</li>
+                        <li>NE-SW belt alignment in major fields</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>PGM Association</h3>
+                    <h4>Baula-Nausahi Belt</h4>
+                    <ul>
+                        <li>Bouldery ore body: 500m × 50m, depth 100m</li>
+                        <li>Magmatic sulphides with chromite lodes</li>
+                        <li><strong>FACOR Mine Sample:</strong> Pt 1.55, Pd 9.98, Au 1.17 ppm, Ag 20 ppm</li>
+                        <li>Potential for PGM co-recovery</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Geophysical Suitability</h3>
+                    <h4>Magnetic Survey</h4>
+                    <ul>
+                        <li>Good magnetic response with bipolar nature (in some cases)</li>
+                        <li>Useful for locating ultramafic host rocks</li>
+                        <li>Identifies ore body occurrence</li>
+                        <li><strong>Caution:</strong> Magnetic data alone not reliable due to local geological environment</li>
+                    </ul>
+
+                    <h4>Gravity Survey</h4>
+                    <ul>
+                        <li>Density difference between chromite and host rocks</li>
+                        <li>Chromite deposits show gravity highs</li>
+                        <li>Indicates structural trends, faults, fractures, discontinuities</li>
+                        <li>Complements magnetic survey</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Exploration Grid Specifications</h3>
+                    <table>
+                        <tr>
+                            <th>Deposit Type</th>
+                            <th>G4 Stage</th>
+                            <th>G3 Stage</th>
+                            <th>G2 Stage</th>
+                        </tr>
+                        <tr>
+                            <td>Bedded Stratiform (Regular)</td>
+                            <td>Scout drilling if necessary</td>
+                            <td>400m or closer</td>
+                            <td>200m or closer</td>
+                        </tr>
+                        <tr>
+                            <td>Bedded Stratiform (Irregular)</td>
+                            <td>Scout drilling if necessary</td>
+                            <td>200m or closer</td>
+                            <td>100m or closer</td>
+                        </tr>
+                        <tr>
+                            <td>Podiform (Lenticular/Irregular)</td>
+                            <td>Scout drilling if necessary</td>
+                            <td>200-100m or closer</td>
+                            <td>100-50m or closer</td>
+                        </tr>
+                    </table>
+                    <p style="margin-top: 10px;"><strong>Note:</strong> Shallow deposits (up to 6m) may suffice with pitting. Geo-environmental, geo-technical studies and bulk beneficiation at G2. 10% check samples recommended.</p>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Sampling Methodology</h3>
+                    <ul>
+                        <li><strong>BRS/Chip/Groove:</strong> Understand host rock & mineralization zones</li>
+                        <li><strong>Channel Sampling:</strong> 3-6cm wide, 1cm thick, most reliable method</li>
+                        <li><strong>Pit Sampling:</strong> For soil-covered or weathered areas</li>
+                        <li><strong>Soil Sampling:</strong> Useful tool in covered terrain (similar to manganese)</li>
+                        <li><strong>Drill Core Sampling:</strong> Critical for delineation and resource estimation</li>
+                        <li><strong>Bulk Sampling:</strong> Similar to iron ore protocols</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Gold Tab -->
+            <div id="gold" class="tab-content">
+                <h2>🟡 Gold Exploration</h2>
+                
+                <div class="mineral-card">
+                    <h3>Global & Indian Resources</h3>
+                    <h4>Global Production (2015-2016)</h4>
+                    <table>
+                        <tr>
+                            <th>Country</th>
+                            <th>2015 (tonnes)</th>
+                            <th>2016 (tonnes)</th>
+                            <th>Reserves (tonnes)</th>
+                        </tr>
+                        <tr>
+                            <td>China</td>
+                            <td>450</td>
+                            <td>455</td>
+                            <td>2,000</td>
+                        </tr>
+                        <tr>
+                            <td>Australia</td>
+                            <td>278</td>
+                            <td>270</td>
+                            <td>9,500</td>
+                        </tr>
+                        <tr>
+                            <td>Russia</td>
+                            <td>252</td>
+                            <td>250</td>
+                            <td>8,000</td>
+                        </tr>
+                        <tr>
+                            <td>United States</td>
+                            <td>214</td>
+                            <td>209</td>
+                            <td>3,000</td>
+                        </tr>
+                        <tr>
+                            <td>Peru</td>
+                            <td>145</td>
+                            <td>150</td>
+                            <td>2,400</td>
+                        </tr>
+                        <tr>
+                            <td>Canada</td>
+                            <td>153</td>
+                            <td>170</td>
+                            <td>2,400</td>
+                        </tr>
+                    </table>
+
+                    <h4>Indian Resources (as on January 2018)</h4>
+                    <ul>
+                        <li><strong>Total Gold (primary) reserves/resources:</strong> 654.74 tonnes</li>
+                        <li><strong>Reserves:</strong> 70.09 tonnes</li>
+                        <li><strong>Resources:</strong> 584.65 tonnes</li>
+                        <li><strong>Historical Significance:</strong> India was the only source of diamonds until 18th century; Golconda famous for historic mines</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Orogenic Gold Deposits - Modern Concepts</h3>
+                    <p><strong>Key Findings:</strong></p>
+                    <ul>
+                        <li>Most discoveries in last decade: North American Cordillera, Andean chain, West Africa, Southern China, Western Australia</li>
+                        <li>Giant deposits in all major orogenic periods: Neoarchaean to Tertiary</li>
+                        <li>Source: Deep crustal metamorphic fluids, late in regional metamorphism</li>
+                        <li><strong>Gold Cycle Origin:</strong> Triggered by first oxygenic photosynthesis (Mesoarchaean)</li>
+                        <li><strong>Estimate:</strong> >80% of known gold initially deposited in Mesoarchaean continental crust (mantle-derived)</li>
+                        <li><strong>Post-Archaean:</strong> Reworking and recycling during successive orogenies</li>
+                    </ul>
+
+                    <h4>Indian Context</h4>
+                    <ul>
+                        <li>Search largely confined to brown field prospects in greenstone belts</li>
+                        <li>Deformed Proterozoic sequences</li>
+                        <li>Regional and deposit scale controls well established</li>
+                        <li>Surface geochemistry fairly known from National Geochemical Mapping</li>
+                        <li><strong>Future Focus:</strong> High resolution geophysics, 3D depth models, targeted deeper drilling</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Deposit Styles</h3>
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>1. Auriferous Porphyry Dykes & Stocks</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Gold Content:</strong> Indigenous content 0.003 ppm (very low)</p>
+                                <p><strong>With sulphides:</strong> Up to 0.10 ppm Au, 1.0 ppm Ag</p>
+                                <p><strong>Occurrence:</strong> Common in Precambrian (especially Archaean) terrains</p>
+                                <p><strong>Nature:</strong> Probably anatectic products of deep-seated granitization</p>
+                                <p><strong>Economic Value:</strong> Not directly economic, but sources for secondary concentration</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>2. Carbonatites & Related Bodies</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Stages:</strong> Ultramafic → Alkali magmatic → Dyke → Carbonatite → Late hydrothermal</p>
+                                <p><strong>Gold Content:</strong> Most rocks low (0.005 ppm Au, 0.1 ppm Ag)</p>
+                                <p><strong>Late Stage:</strong> Carbonate-sulfide mineralization slightly enriched</p>
+                                <p><strong>Associated Elements:</strong> Na, K, Fe, Ba, Sr, REE, Ti, Zr, Nb, Ta, U, Th, Cu, Zn</p>
+                                <p><strong>Example:</strong> Olympic Dam (Roxby Downs), Australia</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>3. Skarn Deposits</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Occurrence:</strong> Highly metamorphosed terrains with carbonate rocks</p>
+                                <p><strong>Minerals:</strong> Ca-Mg-Fe silicates, oxides, sulfides, arsenides</p>
+                                <p><strong>Gold Minerals:</strong> Native gold, tellurides</p>
+                                <p><strong>Associated:</strong> Much pyrite and/or arsenopyrite</p>
+                                <p><strong>Elements:</strong> Fe, S, Cu, Ag, Zn, Pb, Mo, As, Bi, Te</p>
+                                <p><strong>Au/Ag Ratio:</strong> Commonly >1</p>
+                                <p><strong>Examples:</strong> Hedley district (BC), Tetreault mine (Quebec), La Luz & Rosita (Nicaragua)</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>4. Gold-Silver Veins in Volcanic Terrains</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Host Rocks:</strong> Basalts, andesites, latites, trachytes, rhyolites (greenstones in Precambrian)</p>
+                                <p><strong>Age:</strong> Widespread in Precambrian and Tertiary rocks</p>
+                                <p><strong>Forms:</strong> Veins, lodes, stockworks, pipes, irregular masses in fractures & shear zones</p>
+                                <p><strong>Mineralization:</strong> Quartz, carbonates, pyrite, arsenopyrite, base-metal sulfides</p>
+                                <p><strong>Gold Minerals:</strong> Native gold, tellurides, aurostibite</p>
+                                <p><strong>Alteration:</strong> Chloritization, carbonatization, sericitization, pyritization, silicification</p>
+                                <p><strong>Au/Ag Ratio:</strong> Generally >1 in Precambrian, variable in Tertiary</p>
+                                <p><strong>Examples:</strong> Yellowknife, Kolar, Kalgoorlie, Mother Lode, Comstock Lode</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>5. Veins in Sedimentary Terrains (Bendigo-type)</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Host Rocks:</strong> Shale, sandstone, greywacke (folded, metamorphosed)</p>
+                                <p><strong>Forms:</strong> Veins, lodes, sheeted zones, saddle reefs in fractures & bedding planes</p>
+                                <p><strong>Gangue:</strong> Quartz dominant, with pyrite, arsenopyrite</p>
+                                <p><strong>Gold:</strong> Native gold (low silver), auriferous pyrite/arsenopyrite</p>
+                                <p><strong>Alteration:</strong> Minimal wall rock alteration</p>
+                                <p><strong>Au/Ag Ratio:</strong> Generally >1</p>
+                                <p><strong>Examples:</strong> Yellowknife (NWT), Wells (BC), Bendigo (Australia), Salsigne (France)</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>6. Complex Geological Environment</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Setting:</strong> Mixed sedimentary, volcanic, igneous intrusive rocks</p>
+                                <p><strong>Forms:</strong> Quartz veins, lodes, stockworks, silicified zones</p>
+                                <p><strong>Gold:</strong> Free or as tellurides, disseminated in pyrite/arsenopyrite</p>
+                                <p><strong>Examples:</strong> Kirkland Lake, Rossland (Canada), Grass Valley (California)</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>7. Disseminated & Stockwork Deposits</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Types:</strong></p>
+                                <ul>
+                                    <li>In igneous bodies (stockworks, diffuse impregnations)</li>
+                                    <li>In volcanic flows & volcaniclastic rocks</li>
+                                    <li>In tuffaceous rocks & iron formations</li>
+                                    <li>In chemically favorable sedimentary beds (Carlin-type)</li>
+                                </ul>
+                                <p><strong>Grade:</strong> Usually low (<15 g/t Au), large tonnage</p>
+                                <p><strong>Au/Ag Ratio:</strong> Generally >1</p>
+                                <p><strong>Examples:</strong> Howey & Hasaga (Red Lake), Madsen mine, Carlin-Gold Acres (Nevada)</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>8. Quartz-Pebble Conglomerates (Witwatersrand-type)</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Production:</strong> ~50% of world's annual gold production</p>
+                                <p><strong>Matrix:</strong> Abundant pyrite with various sulfides, arsenides</p>
+                                <p><strong>Gold:</strong> Native metal, finely divided in matrix</p>
+                                <p><strong>Associated:</strong> Uranium, thorium, rare earths</p>
+                                <p><strong>Au/Ag Ratio:</strong> 10</p>
+                                <p><strong>Examples:</strong> Witwatersrand (South Africa), Tarkwaian (Ghana), Jacobina (Brazil)</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>9. Eluvial & Alluvial Placers</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Production:</strong> Both gold and silver</p>
+                                <p><strong>Associated Heavy Minerals:</strong> Monazite, magnetite, ilmenite, cassiterite, wolframite, scheelite, cinnabar, platinoids</p>
+                                <p><strong>Au/Ag Ratio:</strong> Generally >1</p>
+                                <p><strong>Historic Examples:</strong> Pactolus (Turkey), Maritsa (Thrace), Columbia, California, Victoria (Australia), Alaska, Yukon, BC, Russian Far East</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>10. Miscellaneous (By-product Sources)</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Sources:</strong></p>
+                                <ul>
+                                    <li>Nickel-copper ores (Sudbury-type)</li>
+                                    <li>Massive sulfide deposits (VMS)</li>
+                                    <li>Polymetallic vein & lode deposits</li>
+                                    <li>Kuroko deposits (Japan)</li>
+                                    <li>Porphyry Cu-Mo deposits</li>
+                                    <li>Certain uranium deposits</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Exploration Techniques</h3>
+                    <h4>Remote Sensing</h4>
+                    <ul>
+                        <li><strong>FCC of SWIR bands:</strong> Discriminate silicate minerals</li>
+                        <li><strong>Trend line mapping:</strong> Lithological disposition, structural lineaments</li>
+                        <li><strong>Band ratios:</strong> Identify regional alteration zones (clay minerals)</li>
+                        <li><strong>ASTER SWIR data:</strong> Most useful for alteration mapping</li>
+                        <li><strong>Principal Component Analysis:</strong> Segregate clay mineral information</li>
+                    </ul>
+
+                    <h4>Geochemical Prospecting</h4>
+                    <ul>
+                        <li><strong>Gold Abundance in Rocks (ppm):</strong>
+                            <ul>
+                                <li>Ultramafic: 0.004</li>
+                                <li>Gabbro-basalt: 0.007</li>
+                                <li>Diorite-andesite: 0.005</li>
+                                <li>Granite-rhyolite: 0.003</li>
+                                <li>Sandstone/conglomerate: 0.03</li>
+                            </ul>
+                        </li>
+                        <li><strong>Pathfinder Elements:</strong> Arsenic commonly used</li>
+                        <li><strong>Methods:</strong>
+                            <ul>
+                                <li>Stream sediment survey (regional reconnaissance)</li>
+                                <li>Heavy mineral survey</li>
+                                <li>Pedogeochemical sampling</li>
+                                <li>Lithogeochemical sampling</li>
+                                <li>Soil sampling</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <h4>Geophysical Prospecting</h4>
+                    <ul>
+                        <li><strong>Regional:</strong> Gravity & Magnetic (identify deep structures, crustal-scale faults)</li>
+                        <li><strong>Detailed:</strong> Electrical methods (IP, Resistivity, SP, EM)</li>
+                        <li><strong>Airborne Radiometric:</strong> Lithological domain discrimination</li>
+                        <li><strong>Application:</strong> Gold has no direct geophysical signature - used indirectly for lithology, structure, weathering</li>
+                        <li><strong>Sulfide Association:</strong> Electrical methods most effective</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Alteration Mineralogy</h3>
+                    <p><strong>Importance:</strong> Understanding alteration helps locate ore-forming environments</p>
+                    <h4>Hutti Gold Mines Example (Greenstone-hosted)</h4>
+                    <ul>
+                        <li><strong>Host Rock:</strong> Metabasalt</li>
+                        <li><strong>Alteration Sequence:</strong>
+                            <ol>
+                                <li><strong>Distal:</strong> Chloritic zone (chlorite + calcite + epidote + albite)</li>
+                                <li><strong>Proximal:</strong> Inner biotitic zone (biotite association)</li>
+                                <li><strong>Central:</strong> Quartz-sericitic zones</li>
+                            </ol>
+                        </li>
+                        <li><strong>Ore Association:</strong> Biotite + sericite/muscovite + quartz + sulphides</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Drilling & Exploration Grid</h3>
+                    <table>
+                        <tr>
+                            <th>Stage</th>
+                            <th>Activities</th>
+                        </tr>
+                        <tr>
+                            <td>G4</td>
+                            <td>Scout drilling: 1-2 boreholes where sufficient geological & geochemical control exists</td>
+                        </tr>
+                        <tr>
+                            <td>G3</td>
+                            <td>Borehole spacing along strike: ~100m interval</td>
+                        </tr>
+                        <tr>
+                            <td>G2</td>
+                            <td>Borehole spacing: ~50m, can be reduced to 25m or closer for specific cases</td>
+                        </tr>
+                    </table>
+                    <p style="margin-top: 10px;"><strong>Note:</strong> Exploratory mine openings (open pit/underground) with bulk grade determination at G2 stage. Fixed traverse intervals should not be rigidly adopted - plan based on expected ore shoot dimensions.</p>
+                </div>
+            </div>
+
+            <!-- PGE Tab -->
+            <div id="pge" class="tab-content">
+                <h2>⚪ Platinum Group Elements (PGE) Exploration</h2>
+                
+                <div class="mineral-card">
+                    <h3>Overview</h3>
+                    <p><strong>PGE Group:</strong> Platinum (Pt), Palladium (Pd), Rhodium (Rh), Iridium (Ir), Osmium (Os), Ruthenium (Ru)</p>
+                    <p><strong>Sub-groups:</strong></p>
+                    <ul>
+                        <li><strong>IPGE (Iridium PGE):</strong> Ir, Os, Ru - Refractory character, concentrated in chromite/chrome-spinel</li>
+                        <li><strong>PPGE (Palladium PGE):</strong> Pt, Pd, Rh - Commonly associated with base metal sulphides (BMS)</li>
+                    </ul>
+                    
+                    <h4>Global Production (2014)</h4>
+                    <table>
+                        <tr>
+                            <th>Country</th>
+                            <th>Percentage</th>
+                            <th>Details</th>
+                        </tr>
+                        <tr>
+                            <td>South Africa</td>
+                            <td>51%</td>
+                            <td>Bushveld Complex (Merensky Reef, UG-2, Platreef)</td>
+                        </tr>
+                        <tr>
+                            <td>Russia</td>
+                            <td>28%</td>
+                            <td>Noril'sk deposits</td>
+                        </tr>
+                        <tr>
+                            <td>Canada</td>
+                            <td>8%</td>
+                            <td>Stillwater Complex, Sudbury</td>
+                        </tr>
+                        <tr>
+                            <td>Zimbabwe</td>
+                            <td>7%</td>
+                            <td>Great Dyke</td>
+                        </tr>
+                        <tr>
+                            <td>USA</td>
+                            <td>4%</td>
+                            <td>Stillwater Complex</td>
+                        </tr>
+                    </table>
+                    <p><strong>World Reserves:</strong> 66,000 tonnes (63,000 tonnes in South Africa)</p>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Indian PGE Prospects</h3>
+                    <h4>Major Prospects</h4>
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <h4>1. Baula-Nausahi Complex (Odisha)</h4>
+                            <ul>
+                                <li><strong>Type:</strong> Chromite-hosted PGE</li>
+                                <li><strong>Shankar-Ganga Load:</strong> Potential PGM mineralization</li>
+                                <li><strong>PGM Association:</strong> Bouldery ore 500m×50m, depth 100m</li>
+                                <li><strong>Sample Results:</strong> Pt 1.55, Pd 9.98, Au 1.17 ppm, Ag 20 ppm</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>2. Sittampundi Complex (Tamil Nadu)</h4>
+                            <ul>
+                                <li><strong>Type:</strong> Layered anorthosite complex</li>
+                                <li><strong>Chromite bands:</strong> 0.03-0.75 ppm Pt, 0.1-1.0 ppm Pd</li>
+                                <li><strong>Amphibolite:</strong> 0.03-0.05 ppm Pt, 0.03-0.5 ppm Pd</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>3. Hanumalapura (Karnataka)</h4>
+                            <ul>
+                                <li><strong>Location:</strong> Shimoga schist belt, Davanagere district</li>
+                                <li><strong>Zones:</strong> 3 zones identified</li>
+                                <li><strong>Grade:</strong> 10-830 ppb Pt, 50-1500 ppb Pd</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>4. Sukinda Complex (Odisha)</h4>
+                            <ul>
+                                <li><strong>Type:</strong> Chromite-hosted</li>
+                                <li><strong>Pt values:</strong> 2-400 ppb</li>
+                                <li><strong>Pd values:</strong> 1-500 ppb</li>
+                                <li><strong>Limonite capping:</strong> Combined Pt+Pd: 40-290 ppb</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h4>Other Occurrences</h4>
+                    <ul>
+                        <li><strong>Usgaon, South Goa:</strong> 0.03 ppm Pt, 0.03-0.15 ppm Pd</li>
+                        <li><strong>Gondpipri (Maharashtra):</strong> Ni-Co sulphide associated PGE in gabbro variants</li>
+                        <li><strong>Ophiolite Complexes (Manipur, Nagaland):</strong> PGM presence in chromite</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Applications & Uses</h3>
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <h4>Chemical Industry</h4>
+                            <ul>
+                                <li>Chemical catalysts</li>
+                                <li>Petroleum catalysts</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Automotive</h4>
+                            <ul>
+                                <li>Catalytic converters (vehicle pollution control)</li>
+                                <li>Major application with tighter emission controls</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Electrical/Electronics</h4>
+                            <ul>
+                                <li>Electrical contacts (Ir, Ru, Pd)</li>
+                                <li>Capacitors</li>
+                                <li>Conductive & resistive films</li>
+                                <li>Computer hard discs</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Medical</h4>
+                            <ul>
+                                <li>Dental alloys (Pd, Os) - crowns & bridges</li>
+                                <li>Medical devices</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Other Applications</h4>
+                            <ul>
+                                <li>Glass fiber production bushings</li>
+                                <li>Coatings</li>
+                                <li>Jewellery (platinum)</li>
+                                <li>Investment coinage</li>
+                                <li>Fuel cells (emerging application)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>World-Class Deposit Types</h3>
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>1. Layered Intrusions (Primary Type)</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <h4>Bushveld Complex, South Africa</h4>
+                                <p><strong>Merensky Reef:</strong></p>
+                                <ul>
+                                    <li>Thickness: ~1m, average grade 5-10 ppm PGE</li>
+                                    <li>Strike length: ~250km cumulative</li>
+                                    <li>Lithology: Coarse-grained feldspathic pyroxenite</li>
+                                    <li>Chromitite layers: 0.5-1.5cm thick at two levels</li>
+                                </ul>
+                                <p><strong>UG-2 Reef:</strong></p>
+                                <ul>
+                                    <li>Thickness: 0.8m, highest total PGE content</li>
+                                    <li>Depth: 30-400m below Merensky Reef</li>
+                                    <li>Grade: 2111 ppb Pt, 1214 ppb Pd, 362 ppb Ru, 98 ppb Ir</li>
+                                    <li>Sulphides: Very poor (0.28%)</li>
+                                </ul>
+                                <p><strong>Platreef:</strong> Similar to Merensky but relatively poor in PGE</p>
+
+                                <h4>Stillwater Complex, USA</h4>
+                                <ul>
+                                    <li><strong>J-M Reef:</strong> Highest average grade ~18ppm (Pt+Pd)</li>
+                                    <li>Strike length: ~40km</li>
+                                    <li>Host: Troctolite, olivine gabbro-norite, anorthosite</li>
+                                </ul>
+
+                                <h4>Great Dyke, Zimbabwe</h4>
+                                <ul>
+                                    <li><strong>Main Sulphide Zone (MSZ):</strong> Within pyroxenites</li>
+                                    <li>Oxidized MSZ near surface: Large economic potential (400 Mt ore)</li>
+                                </ul>
+
+                                <h4>MunniMunni Complex, Australia</h4>
+                                <ul>
+                                    <li>Grade: 2.9 ppm Pt+Pd+Au</li>
+                                    <li>Host: 22km long porphyritic websterite layer</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>2. Syn-volcanic Intrusions</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <h4>Kambalda, Australia</h4>
+                                <ul>
+                                    <li>Ni-Cu-PGE with ultramafic volcanic rocks (komatiite)</li>
+                                    <li>Grade: 2.96% Ni, 0.22% Cu, 1141 ppb total PGE</li>
+                                </ul>
+
+                                <h4>Noril'sk, Russia</h4>
+                                <ul>
+                                    <li>PGE with Cu-Ni at gabbro-limestone contact</li>
+                                </ul>
+
+                                <h4>Sudbury Complex, Canada</h4>
+                                <ul>
+                                    <li>Size: 60×27km elliptical, 2.5-3km thick</li>
+                                    <li>Ni-Cu-PGE in contact sub-layer</li>
+                                    <li>Grade: 1.92-10.4 g/t (Pt+Pd+Au)</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>3. Syn-Orogenic/Ophiolite Suite</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <ul>
+                                    <li>Podiform chromitites in ophiolite sequences</li>
+                                    <li><strong>Examples:</strong> Shetland (Scotland), Leka (Norway), Troodos (Cyprus)</li>
+                                    <li><strong>Shetland:</strong> 1-4 ppm Pt+Pd in sulphide-bearing/chromite-rich dunites</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>4. Placer PGE Deposits</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <ul>
+                                    <li><strong>Modern placers:</strong> Choco (Colombia), Urals (Russia)</li>
+                                    <li><strong>Palaeoplacer:</strong> Witwatersrand Conglomerate (South Africa)</li>
+                                    <li><strong>Note:</strong> Pd/(Pt+Pd) ratio enriched in placers due to Pd's higher solubility</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Exploration Techniques</h3>
+                    <h4>Target Identification</h4>
+                    <ul>
+                        <li><strong>Primary targets:</strong> Large layered mafic-ultramafic intrusions</li>
+                        <li><strong>Focus zone:</strong> Just below to above ultramafic-mafic contact</li>
+                        <li><strong>Depth priority:</strong> Base of magmatic bodies (gravity settling)</li>
+                        <li><strong>Note:</strong> BIFs >3000 Ma indicate early oxygen build-up in hydrosphere</li>
+                    </ul>
+
+                    <h4>Geophysical Methods</h4>
+                    <ul>
+                        <li><strong>Aeromagnetic (low-level):</strong> Identify ultramafic bodies (serpentinized = magnetic)</li>
+                        <li><strong>Gravity:</strong> Complement magnetic data</li>
+                        <li><strong>EM (Electromagnetic):</strong> Detect sulphide-rich deposits</li>
+                        <li><strong>IP (Induced Polarization):</strong> For disseminated sulphides (may be ineffective if serpentinized)</li>
+                    </ul>
+
+                    <h4>Geochemical Methods</h4>
+                    <ul>
+                        <li><strong>Indicator elements:</strong> Cr (chromite), along with Ni, Cu, Co, Pt, Pd</li>
+                        <li><strong>Pathfinders:</strong> Elements with broader halos than PGE</li>
+                        <li><strong>Ni depletion:</strong> Useful indicator (measure S/MgO, S/Mg, Ni/MgO, Ni/Mg, Cu/Zr ratios)</li>
+                    </ul>
+
+                    <h4>Indicator Minerals</h4>
+                    <ul>
+                        <li>Magnesian garnet, chromiferous chromite, magnesian ilmenite, chrome-diopside</li>
+                        <li><strong>Note:</strong> Must discriminate from compositionally similar minerals from non-PGE sources</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Drilling & Sampling</h3>
+                    <h4>Exploration Stages</h4>
+                    <table>
+                        <tr>
+                            <th>Stage</th>
+                            <th>Spacing</th>
+                            <th>Activities</th>
+                        </tr>
+                        <tr>
+                            <td>G4</td>
+                            <td>Scout drilling if necessary</td>
+                            <td>Regional reconnaissance, few boreholes with geological control</td>
+                        </tr>
+                        <tr>
+                            <td>G3</td>
+                            <td>200-100m or closer along strike</td>
+                            <td>Systematic drilling, pitting/trenching</td>
+                        </tr>
+                        <tr>
+                            <td>G2</td>
+                            <td>100-50m or closer (25m in specific cases)</td>
+                            <td>Detailed delineation, beneficiation tests, 10% check samples</td>
+                        </tr>
+                    </table>
+
+                    <h4>Sampling Methods</h4>
+                    <ul>
+                        <li><strong>Surface:</strong> BRS, Chip, Groove, Channel (3-6cm wide, 1cm thick)</li>
+                        <li><strong>Pits:</strong> For soil-covered areas</li>
+                        <li><strong>Trenches:</strong> 100m initial spacing, can be tightened to 25-50m</li>
+                        <li><strong>Drill Core:</strong> Critical for grade and dimension assessment</li>
+                        <li><strong>Bulk Sampling:</strong> ~500kg required for beneficiation studies</li>
+                    </ul>
+
+                    <h4>Laboratory Analysis</h4>
+                    <ul>
+                        <li><strong>Method:</strong> ICP-MS with Ni-S fire assay (best for PGE)</li>
+                        <li><strong>Detection limits:</strong> Better for Rh, Ir, Au (INAA), Pt, Pd, Ru (ICP-MS)</li>
+                        <li><strong>Sample preparation:</strong> -200 mesh for homogenization</li>
+                        <li><strong>Whole rock analysis:</strong> Multi-elemental for Ni, Co, Sc, V, Ti</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Diamond Tab -->
+            <div id="diamond" class="tab-content">
+                <h2>💎 Diamond Exploration</h2>
+                
+                <div class="mineral-card">
+                    <h3>Global & Indian Context</h3>
+                    <h4>Historical Significance</h4>
+                    <ul>
+                        <li><strong>First recorded:</strong> 3,000 years ago in India</li>
+                        <li><strong>Golconda region (AP):</strong> Only world source until 18th century</li>
+                        <li><strong>Famous diamonds:</strong> Great Moghul (787 ct), Koh-i-noor, Pitt/Regent (410 ct), Nizam (440 ct), Hope (67 ct)</li>
+                        <li><strong>Modern discoveries:</strong>
+                            <ul>
+                                <li>1726: Brazil (alluvial)</li>
+                                <li>1867: Cape Colony, South Africa</li>
+                                <li>1869: Kimberley (first primary source)</li>
+                            </ul>
+                        </li>
+                    </ul>
+
+                    <h4>Global Production (2016)</h4>
+                    <table>
+                        <tr>
+                            <th>Country</th>
+                            <th>Share</th>
+                            <th>Notes</th>
+                        </tr>
+                        <tr>
+                            <td>Russia</td>
+                            <td>40.3%</td>
+                            <td>Yakutia deposits</td>
+                        </tr>
+                        <tr>
+                            <td>DR Congo</td>
+                            <td>23.2%</td>
+                            <td>Alluvial & kimberlite</td>
+                        </tr>
+                        <tr>
+                            <td>Botswana</td>
+                            <td>20.5%</td>
+                            <td>Orapa, Jwaneng</td>
+                        </tr>
+                        <tr>
+                            <td>Australia</td>
+                            <td>14.0%</td>
+                            <td>Argyle lamproite</td>
+                        </tr>
+                        <tr>
+                            <td>Canada</td>
+                            <td>13.0%</td>
+                            <td>Lac de Gras, Fort à la Corne</td>
+                        </tr>
+                    </table>
+                    <p><strong>Total Production:</strong> 134 million carats, valued at USD 12.4 billion</p>
+
+                    <h4>Indian Resources</h4>
+                    <ul>
+                        <li><strong>Total Resource:</strong> 3.31 million carat</li>
+                        <li><strong>Total Reserve:</strong> 1.20 million carat</li>
+                        <li><strong>Bunder Lamproite (MP):</strong> ~28 million carats (prefeasibility stage)</li>
+                        <li><strong>Current Production:</strong> 0.04% of requirement (negligible)</li>
+                        <li><strong>Major dependency:</strong> Import of rough diamonds for cutting/polishing industry</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Diamond Formation & Stability</h3>
+                    <h4>Diamond Window</h4>
+                    <ul>
+                        <li><strong>Depth:</strong> >150 km in upper mantle</li>
+                        <li><strong>Pressure:</strong> >~4.0 GPa</li>
+                        <li><strong>Temperature:</strong> <~1350°C</li>
+                        <li><strong>Environment:</strong> Thick, old lithospheric mantle roots with low palaeo-geothermal gradients</li>
+                        <li><strong>Age range:</strong> 3.57 Ga to 88 Ma (possibly to present)</li>
+                    </ul>
+
+                    <h4>Transport Mechanism</h4>
+                    <ul>
+                        <li><strong>Primary hosts:</strong> Kimberlite or lamproite magmas</li>
+                        <li><strong>Origin:</strong> Asthenospheric mantle (>150 km depth)</li>
+                        <li><strong>Function:</strong> Scavenge diamondiferous peridotite & eclogite during ascent</li>
+                        <li><strong>Requirement:</strong> Rapid ascent to prevent diamond conversion to graphite/CO₂</li>
+                    </ul>
+
+                    <h4>Clifford's Rule</h4>
+                    <p><strong>Principle:</strong> Economically diamondiferous kimberlites occur in Archaean cratons (>2.5 Ga) that are stable since at least 1.8 Ga</p>
+                    <p><strong>Exception:</strong> Argyle lamproite (Australia) - "off-craton" in Proterozoic mobile belt</p>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Primary Host Rocks</h3>
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Kimberlite (Group I & II)</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <h4>Group I Kimberlites</h4>
+                                <ul>
+                                    <li><strong>Volatiles:</strong> CO₂-rich, potassic ultrabasic rocks</li>
+                                    <li><strong>Texture:</strong> Inequigranular (macrocrysts & megacrysts in fine matrix)</li>
+                                    <li><strong>Macrocrysts:</strong> Olivine, Mg-ilmenite, pyrope, diopside, phlogopite, enstatite, Ti-poor chromite</li>
+                                    <li><strong>Matrix minerals:</strong> Olivine (Fo 87-90), monticellite, phlogopite, perovskite, spinel, apatite, carbonate, serpentine</li>
+                                    <li><strong>Olivine content:</strong> 35-55 modal %</li>
+                                    <li><strong>Examples:</strong> Bushveld, Stillwater, Great Dyke, most Indian kimberlites</li>
+                                </ul>
+
+                                <h4>Group II Kimberlites (Orangeites - Mitchell, 1995)</h4>
+                                <ul>
+                                    <li><strong>Volatiles:</strong> H₂O-rich (vs CO₂), ultrapotassic, peralkaline</li>
+                                    <li><strong>Distinctive minerals:</strong> Phlogopite macrocrysts & microphenocrysts</li>
+                                    <li><strong>Olivine:</strong> Less abundant than Group I, Fo 91-93</li>
+                                    <li><strong>Unique phases:</strong> Ti-aegirine, hollandite group, K₂Ti₁₃O₂₇, Nb-rutile, Mn-ilmenite</li>
+                                    <li><strong>Origin:</strong> Metasomatised lithospheric mantle (vs depleted asthenosphere)</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Lamproite</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Defining minerals (5-90 vol%):</strong></p>
+                                <ul>
+                                    <li>Ti-rich (2-10% TiO₂), Al-poor phlogopite</li>
+                                    <li>Ti-rich (5-10% TiO₂) K-richterite</li>
+                                    <li>Forsteritic olivine</li>
+                                    <li>Al-poor, Na-poor diopside</li>
+                                    <li>Non-stoichiometric Fe-rich leucite</li>
+                                    <li>Fe-rich sanidine (1-4% Fe₂O₃)</li>
+                                </ul>
+                                <p><strong>Excluded minerals:</strong> Primary plagioclase, melilite, monticellite, kalsilite, nepheline</p>
+                                <p><strong>Major example:</strong> Argyle (Australia), Majhgawan (India - Panna belt)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Pipe Morphology</h3>
+                    <h4>Facies Classification</h4>
+                    <ul>
+                        <li><strong>Crater Facies:</strong> Lavas, pyroclastic rocks, epiclastic rocks</li>
+                        <li><strong>Diatreme Facies:</strong> Long carrot-shaped, near vertical, steeply dipping walls (80-85°). Depth >2 km (K), <300m (L)</li>
+                        <li><strong>Hypabyssal Facies:</strong> Root zones, precursor dykes & sills</li>
+                    </ul>
+
+                    <h4>Canadian Pipe Models</h4>
+                    <ul>
+                        <li><strong>Class I (Traditional):</strong> Deep narrow root, steep-sided diatreme, flared crater</li>
+                        <li><strong>Class II (Prairies-type):</strong> Shallow, open, bowl-shaped</li>
+                        <li><strong>Class III (Lac de Gras-type):</strong> Narrow, steep-sided</li>
+                    </ul>
+
+                    <h4>Size & Occurrence</h4>
+                    <ul>
+                        <li>Typical diameter: 150-250m</li>
+                        <li>Surface configuration: Near circular or elliptical</li>
+                        <li>Occurrence: In clusters (Fields)</li>
+                        <li>Dykes also recorded</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Indian Diamond Fields</h3>
+                    <h4>Three Major Diamond Provinces</h4>
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <h4>Southern Indian Diamond Province (SIDP)</h4>
+                            <ul>
+                                <li><strong>Craton:</strong> Dharwar</li>
+                                <li><strong>States:</strong> AP, Karnataka, Maharashtra</li>
+                                <li><strong>Fields:</strong>
+                                    <ul>
+                                        <li>Wajrakarur Kimberlite Field (41 pipes)</li>
+                                        <li>Narayanpet Kimberlite Field</li>
+                                        <li>Raichur Kimberlite Field</li>
+                                    </ul>
+                                </li>
+                                <li><strong>Area:</strong> ~1,00,000 sq km</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Central Indian Diamond Province (CIDP)</h4>
+                            <ul>
+                                <li><strong>Craton:</strong> Aravalli/Bundelkhand</li>
+                                <li><strong>States:</strong> MP, Rajasthan
+</li>
+                                <li><strong>Fields:</strong>
+                                    <ul>
+                                        <li>Panna Diamond Belt (Majhgawan lamproite)</li>
+                                        <li>Bundelkhand craton occurrences</li>
+                                    </ul>
+                                </li>
+                                <li><strong>Area:</strong> ~50,000 sq km</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Eastern Indian Diamond Province (EIDP)</h4>
+                            <ul>
+                                <li><strong>Craton:</strong> Singhbhum/Bastar</li>
+                                <li><strong>States:</strong> Chhattisgarh, Odisha, Jharkhand</li>
+                                <li><strong>Fields:</strong>
+                                    <ul>
+                                        <li>Raipur-Raigarh kimberlite belt</li>
+                                        <li>Mainpur-Behradih (41 pipes)</li>
+                                    </ul>
+                                </li>
+                                <li><strong>Characteristics:</strong> Less explored</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h4>Alluvial Diamond Occurrences</h4>
+                    <ul>
+                        <li><strong>Krishna-Godavari gravels:</strong> Golconda, Kollur, Paritala</li>
+                        <li><strong>Mahanadi gravels:</strong> Sambalpur, Hirakud</li>
+                        <li><strong>Penner River:</strong> Cuddapah district</li>
+                        <li><strong>Note:</strong> Most primary sources remain undiscovered</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Exploration Techniques</h3>
+                    <h4>Remote Sensing & Satellite Imagery</h4>
+                    <ul>
+                        <li><strong>Purpose:</strong> Identify circular/sub-circular features, tonal anomalies</li>
+                        <li><strong>Tools:</strong> IRS-LISS, LANDSAT, ASTER imagery</li>
+                        <li><strong>Resolution:</strong> High resolution imagery preferred</li>
+                        <li><strong>Drainage analysis:</strong> Identify anomalous patterns</li>
+                    </ul>
+
+                    <h4>Geophysical Methods</h4>
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Magnetic Survey</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Most commonly used method for kimberlite exploration</strong></p>
+                                <ul>
+                                    <li><strong>Aeromagnetic:</strong> Regional scale reconnaissance, 80-100m line spacing</li>
+                                    <li><strong>Ground magnetic:</strong> Detailed follow-up, 10-25m line spacing</li>
+                                    <li><strong>Detection:</strong> Circular magnetic highs over pipes</li>
+                                    <li><strong>Intensity:</strong> 50-1000 nT above background</li>
+                                    <li><strong>Limitation:</strong> Less effective for highly weathered/serpentinized kimberlites</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Gravity Survey</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <ul>
+                                    <li><strong>Detection:</strong> Negative anomaly (kimberlite less dense than country rock)</li>
+                                    <li><strong>Magnitude:</strong> -0.5 to -2.0 mGal</li>
+                                    <li><strong>Advantage:</strong> Effective for weathered pipes with weak magnetic signature</li>
+                                    <li><strong>Station spacing:</strong> 25-50m for detailed surveys</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Electrical Methods</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <ul>
+                                    <li><strong>Resistivity:</strong> Kimberlites show low resistivity (weathering, clay minerals)</li>
+                                    <li><strong>EM (Electromagnetic):</strong> HLEM, VLEM for conductive anomalies</li>
+                                    <li><strong>IP (Induced Polarization):</strong> Can detect sulphide content</li>
+                                    <li><strong>Application:</strong> Follow-up to magnetic/gravity anomalies</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Seismic Methods</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <ul>
+                                    <li><strong>Purpose:</strong> Delineate depth and geometry of pipes</li>
+                                    <li><strong>Detection:</strong> Velocity contrast between kimberlite and host rock</li>
+                                    <li><strong>Application:</strong> Advanced stage exploration, pre-drilling</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h4>Indicator Minerals</h4>
+                    <p><strong>Primary Indicators (Kimberlite Indicator Minerals - KIMs):</strong></p>
+                    <ul>
+                        <li><strong>Pyrope Garnet:</strong> Cr-pyrope (G10, G9), most important indicator</li>
+                        <li><strong>Chromite:</strong> High Cr content</li>
+                        <li><strong>Ilmenite:</strong> Mg-ilmenite (picroilmenite)</li>
+                        <li><strong>Chrome-diopside:</strong> Bright green color</li>
+                        <li><strong>Olivine:</strong> Forsteritic (Fo 88-94)</li>
+                        <li><strong>Zircon:</strong> Low U content</li>
+                    </ul>
+
+                    <h4>Geochemical Methods</h4>
+                    <ul>
+                        <li><strong>Heavy Mineral Concentrate (HMC):</strong> Stream sediment, soil, till sampling</li>
+                        <li><strong>Sample size:</strong> 10-20 kg bulk samples</li>
+                        <li><strong>Processing:</strong> Concentrate >0.5 mm fraction, density >2.9 g/cm³</li>
+                        <li><strong>Pathfinder elements:</strong> Ni, Cr, Mg, Nb, Ba, Sr</li>
+                        <li><strong>Drainage sampling:</strong> Follow anomalies upstream to source</li>
+                        <li><strong>Soil sampling:</strong> Grid sampling (50-200m spacing) over targets</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Drilling & Sampling Strategy</h3>
+                    <h4>Exploration Stages</h4>
+                    <table>
+                        <tr>
+                            <th>Stage</th>
+                            <th>Activity</th>
+                            <th>Purpose</th>
+                        </tr>
+                        <tr>
+                            <td>G4 - Reconnaissance</td>
+                            <td>Regional geophysics, stream sediment sampling, KIM surveys</td>
+                            <td>Identify prospective areas</td>
+                        </tr>
+                        <tr>
+                            <td>G3 - Target Definition</td>
+                            <td>Detailed geophysics, soil sampling, pitting/trenching, scout drilling (1-3 holes)</td>
+                            <td>Confirm pipe presence, get initial diamond data</td>
+                        </tr>
+                        <tr>
+                            <td>G2 - Resource Evaluation</td>
+                            <td>Systematic drilling (50-100m grid), large diameter drilling, bulk sampling</td>
+                            <td>Grade estimation, diamond size distribution</td>
+                        </tr>
+                    </table>
+
+                    <h4>Drilling Specifications</h4>
+                    <ul>
+                        <li><strong>Scout drilling:</strong> NQ size (47.6mm), depths to 100-300m</li>
+                        <li><strong>Delineation:</strong> 50-100m grid spacing</li>
+                        <li><strong>Core recovery:</strong> >95% essential for accurate evaluation</li>
+                        <li><strong>Large diameter drilling:</strong> 200-600mm for bulk sampling</li>
+                    </ul>
+
+                    <h4>Bulk Sampling</h4>
+                    <ul>
+                        <li><strong>Requirement:</strong> Minimum 100-500 tonnes per pipe</li>
+                        <li><strong>Method:</strong> Large diameter drilling, trial mining, trenching</li>
+                        <li><strong>Purpose:</strong> Reliable grade estimation, diamond size distribution, diamond quality</li>
+                        <li><strong>Processing:</strong> X-ray sorting, dense media separation</li>
+                        <li><strong>Recovery testing:</strong> Determine extraction efficiency</li>
+                    </ul>
+
+                    <h4>Special Considerations</h4>
+                    <ul>
+                        <li><strong>Diamond distribution:</strong> Often irregular and heterogeneous</li>
+                        <li><strong>Nugget effect:</strong> Large diamonds can skew grade estimates</li>
+                        <li><strong>Sample size:</strong> Must be statistically significant</li>
+                        <li><strong>Security:</strong> Strict protocols during sampling and processing</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Alluvial Diamond Exploration</h3>
+                    <h4>Methodology</h4>
+                    <ul>
+                        <li><strong>Drainage analysis:</strong> Trace diamonds upstream to primary source</li>
+                        <li><strong>Gravel sampling:</strong> Test pits, hand panning, bulk samples</li>
+                        <li><strong>Depth:</strong> Sample bedrock or false bedrock contact</li>
+                        <li><strong>Trap sites:</strong> Focus on meander bends, bedrock irregularities</li>
+                        <li><strong>Heavy mineral analysis:</strong> Identify KIMs in concentrates</li>
+                    </ul>
+
+                    <h4>Indian Alluvial Occurrences</h4>
+                    <ul>
+                        <li><strong>Krishna River gravels:</strong> Historic Golconda mines</li>
+                        <li><strong>Mahanadi system:</strong> Odisha and Chhattisgarh</li>
+                        <li><strong>Penner River:</strong> Andhra Pradesh</li>
+                        <li><strong>Challenge:</strong> Most primary sources remain undiscovered</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Gemstones Tab -->
+            <div id="gemstones" class="tab-content">
+                <h2>💠 Gemstone Exploration</h2>
+                
+                <div class="mineral-card">
+                    <h3>Overview & Classification</h3>
+                    <p><strong>Definition:</strong> Minerals valued for beauty, durability, rarity, and fashion appeal</p>
+                    
+                    <h4>Classification</h4>
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <h4>Precious Stones</h4>
+                            <ul>
+                                <li>Diamond</li>
+                                <li>Ruby</li>
+                                <li>Sapphire</li>
+                                <li>Emerald</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Semi-Precious Stones</h4>
+                            <ul>
+                                <li>Alexandrite</li>
+                                <li>Aquamarine</li>
+                                <li>Topaz</li>
+                                <li>Garnet</li>
+                                <li>Tourmaline</li>
+                                <li>Amethyst</li>
+                                <li>Many others</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h4>Indian Gemstone Resources</h4>
+                    <ul>
+                        <li><strong>Diversity:</strong> Over 40 gemstone varieties reported</li>
+                        <li><strong>Major occurrences:</strong> Eastern Ghats Mobile Belt (EGMB)</li>
+                        <li><strong>Historic significance:</strong> Ancient source of diamonds until 18th century</li>
+                        <li><strong>Current status:</strong> Sporadic small-scale mining, mostly unorganized</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Major Gemstone Types in India</h3>
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Corundum (Ruby & Sapphire)</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Composition:</strong> Al₂O₃ (Aluminum Oxide)</p>
+                                <p><strong>Hardness:</strong> 9 on Mohs scale</p>
+                                <p><strong>Varieties:</strong></p>
+                                <ul>
+                                    <li><strong>Ruby:</strong> Red (Cr³⁺ impurity)</li>
+                                    <li><strong>Sapphire:</strong> Blue (Fe²⁺ and Ti⁴⁺), also pink, yellow, green, colorless</li>
+                                </ul>
+                                <p><strong>Major Locations in India:</strong></p>
+                                <ul>
+                                    <li><strong>Kashmir:</strong> World-famous blue sapphires (currently depleted)</li>
+                                    <li><strong>Karur, Tamil Nadu:</strong> Ruby and sapphire in corundum-quartz rocks</li>
+                                    <li><strong>Mysore, Karnataka:</strong> Star ruby and sapphire</li>
+                                    <li><strong>Orissa:</strong> Corundum occurrences in khondalites</li>
+                                </ul>
+                                <p><strong>Geological Setting:</strong> Metamorphic rocks (marble, syenite, pegmatite), alluvial deposits</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Beryl (Emerald & Aquamarine)</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Composition:</strong> Be₃Al₂(SiO₃)₆</p>
+                                <p><strong>Hardness:</strong> 7.5-8 on Mohs scale</p>
+                                <p><strong>Varieties:</strong></p>
+                                <ul>
+                                    <li><strong>Emerald:</strong> Green (Cr³⁺ or V³⁺)</li>
+                                    <li><strong>Aquamarine:</strong> Blue-green (Fe²⁺)</li>
+                                    <li><strong>Morganite:</strong> Pink (Mn²⁺)</li>
+                                    <li><strong>Heliodor:</strong> Yellow-golden (Fe³⁺)</li>
+                                </ul>
+                                <p><strong>Major Locations in India:</strong></p>
+                                <ul>
+                                    <li><strong>Rajgarh, Ajmer (Rajasthan):</strong> Emerald in mica schist</li>
+                                    <li><strong>Orissa:</strong> Aquamarine in pegmatites</li>
+                                    <li><strong>Bihar:</strong> Emerald occurrences</li>
+                                    <li><strong>Tamil Nadu:</strong> Beryl in pegmatites</li>
+                                </ul>
+                                <p><strong>Geological Setting:</strong> Pegmatites, mica schists, hydrothermal veins</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Garnet Group</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>General Formula:</strong> X₃Y₂(SiO₄)₃</p>
+                                <p><strong>Hardness:</strong> 6.5-7.5 on Mohs scale</p>
+                                <p><strong>Gem Varieties:</strong></p>
+                                <ul>
+                                    <li><strong>Pyrope:</strong> Deep red (Mg-Al garnet)</li>
+                                    <li><strong>Almandine:</strong> Red to violet-red (Fe-Al garnet)</li>
+                                    <li><strong>Spessartine:</strong> Orange to red-brown (Mn-Al garnet)</li>
+                                    <li><strong>Grossular:</strong> Various colors including green (tsavorite), pink</li>
+                                    <li><strong>Andradite:</strong> Yellow, green, black (demantoid - green variety most prized)</li>
+                                </ul>
+                                <p><strong>Major Locations in India:</strong></p>
+                                <ul>
+                                    <li><strong>Orissa:</strong> Extensive garnet in khondalite suite, Eastern Ghats</li>
+                                    <li><strong>Rajasthan:</strong> Various garnet varieties</li>
+                                    <li><strong>Tamil Nadu:</strong> Almandine in schists</li>
+                                    <li><strong>Andhra Pradesh:</strong> Garnet-bearing granulites</li>
+                                </ul>
+                                <p><strong>Geological Setting:</strong> Metamorphic rocks (schist, gneiss, granulite), contact zones</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Other Important Gemstones</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <h4>Topaz</h4>
+                                <ul>
+                                    <li><strong>Composition:</strong> Al₂SiO₄(F,OH)₂</li>
+                                    <li><strong>Hardness:</strong> 8 on Mohs scale</li>
+                                    <li><strong>Locations:</strong> Orissa (yellow topaz), Bihar</li>
+                                    <li><strong>Setting:</strong> Pegmatites, greisen</li>
+                                </ul>
+
+                                <h4>Tourmaline</h4>
+                                <ul>
+                                    <li><strong>Complex borosilicate</strong></li>
+                                    <li><strong>Hardness:</strong> 7-7.5</li>
+                                    <li><strong>Colors:</strong> Wide range (pink, green, blue, multicolored)</li>
+                                    <li><strong>Locations:</strong> Rajasthan, Orissa, Bihar</li>
+                                </ul>
+
+                                <h4>Quartz Varieties</h4>
+                                <ul>
+                                    <li><strong>Amethyst:</strong> Purple quartz (Rajasthan, Gujarat)</li>
+                                    <li><strong>Citrine:</strong> Yellow quartz</li>
+                                    <li><strong>Rose Quartz:</strong> Pink (Rajasthan)</li>
+                                    <li><strong>Rock Crystal:</strong> Colorless transparent (widespread)</li>
+                                </ul>
+
+                                <h4>Chrysoberyl</h4>
+                                <ul>
+                                    <li><strong>Composition:</strong> BeAl₂O₄</li>
+                                    <li><strong>Varieties:</strong> Alexandrite (color-change), cat's eye</li>
+                                    <li><strong>Locations:</strong> Tamil Nadu, Orissa</li>
+                                </ul>
+
+                                <h4>Spinel</h4>
+                                <ul>
+                                    <li><strong>Composition:</strong> MgAl₂O₄</li>
+                                    <li><strong>Colors:</strong> Red, blue, pink, violet</li>
+                                    <li><strong>Often confused with ruby/sapphire</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Eastern Ghats Mobile Belt (EGMB)</h3>
+                    <p><strong>Significance:</strong> Most important gemstone-bearing region in India</p>
+                    
+                    <h4>Geological Characteristics</h4>
+                    <ul>
+                        <li><strong>Age:</strong> Proterozoic (2500-1000 Ma)</li>
+                        <li><strong>Metamorphic grade:</strong> High-grade granulite facies</li>
+                        <li><strong>Rock types:</strong> Khondalite, charnockite, leptynite, calc-granulite</li>
+                        <li><strong>Extent:</strong> ~1000 km along eastern coast (Odisha-AP-Tamil Nadu)</li>
+                    </ul>
+
+                    <h4>Gemstone Occurrences</h4>
+                    <ul>
+                        <li><strong>Garnet:</strong> Abundant in khondalite suite</li>
+                        <li><strong>Corundum:</strong> In syenite-pegmatite association</li>
+                        <li><strong>Beryl:</strong> In pegmatites</li>
+                        <li><strong>Topaz:</strong> In pegmatites and aplites</li>
+                        <li><strong>Other minerals:</strong> Tourmaline, cordierite, sillimanite, zircon</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Exploration Techniques</h3>
+                    <h4>Geological Mapping</h4>
+                    <ul>
+                        <li><strong>Scale:</strong> 1:10,000 to 1:50,000</li>
+                        <li><strong>Focus:</strong> Pegmatite belts, metamorphic terrains, contact zones</li>
+                        <li><strong>Identify:</strong> Favorable host rocks (marble, schist, pegmatite)</li>
+                        <li><strong>Structural controls:</strong> Map faults, shear zones, fold hinges</li>
+                    </ul>
+
+                    <h4>Remote Sensing</h4>
+                    <ul>
+                        <li><strong>Satellite imagery:</strong> ASTER, Landsat for lithological mapping</li>
+                        <li><strong>SWIR bands:</strong> Identify alteration zones</li>
+                        <li><strong>Lineament analysis:</strong> Structural control identification</li>
+                        <li><strong>Multispectral data:</strong> Discriminate pegmatite zones</li>
+                    </ul>
+
+                    <h4>Geochemical Methods</h4>
+                    <ul>
+                        <li><strong>Stream sediment sampling:</strong> Heavy mineral concentrates</li>
+                        <li><strong>Pathfinder elements:</strong> Be, Li, Cs, Ta, Nb for pegmatites</li>
+                        <li><strong>Soil sampling:</strong> Grid pattern over target areas</li>
+                        <li><strong>Indicator minerals:</strong> Corundum fragments, garnet, beryl in soils</li>
+                    </ul>
+
+                    <h4>Geophysical Methods</h4>
+                    <ul>
+                        <li><strong>Magnetic survey:</strong> Delineate pegmatite bodies (low magnetic response)</li>
+                        <li><strong>Radiometric survey:</strong> Pegmatites show higher radioactivity (K, Th, U)</li>
+                        <li><strong>Electrical resistivity:</strong> Pegmatites typically high resistivity</li>
+                        <li><strong>Ground Penetrating Radar (GPR):</strong> Shallow pegmatite delineation</li>
+                    </ul>
+
+                    <h4>Traditional Methods</h4>
+                    <ul>
+                        <li><strong>Pitting & trenching:</strong> Manual excavation to test depth & grade</li>
+                        <li><strong>Alluvial sampling:</strong> Pan concentrates from streams</li>
+                        <li><strong>Local knowledge:</strong> Interview traditional miners</li>
+                        <li><strong>Surface prospecting:</strong> Visual identification of indicator minerals</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Sampling & Evaluation</h3>
+                    <h4>Exploration Stages</h4>
+                    <table>
+                        <tr>
+                            <th>Stage</th>
+                            <th>Activity</th>
+                            <th>Grid/Spacing</th>
+                        </tr>
+                        <tr>
+                            <td>G4 - Reconnaissance</td>
+                            <td>Regional mapping, stream sampling, outcrop examination</td>
+                            <td>Wide spacing, reconnaissance scale</td>
+                        </tr>
+                        <tr>
+                            <td>G3 - Prospecting</td>
+                            <td>Detailed mapping, systematic pitting (1-3m deep), trenching</td>
+                            <td>50-100m grid spacing</td>
+                        </tr>
+                        <tr>
+                            <td>G2 - Exploration</td>
+                            <td>Systematic pitting/trenching, limited drilling, bulk sampling</td>
+                            <td>25-50m grid, site-specific</td>
+                        </tr>
+                    </table>
+
+                    <h4>Sampling Methods</h4>
+                    <ul>
+                        <li><strong>Channel sampling:</strong> Across pegmatite/vein width</li>
+                        <li><strong>Bulk sampling:</strong> 50-100 kg samples for gem recovery testing</li>
+                        <li><strong>Pit sampling:</strong> Systematic excavation, 1-3m depth</li>
+                        <li><strong>Trench sampling:</strong> Continuous sampling across ore zone</li>
+                        <li><strong>Drill core:</strong> Limited use due to gem breakage during drilling</li>
+                    </ul>
+
+                    <h4>Special Considerations</h4>
+                    <ul>
+                        <li><strong>Irregular distribution:</strong> Gemstones occur in pockets, not uniformly</li>
+                        <li><strong>Visual assessment:</strong> Gem quality determination requires expert evaluation</li>
+                        <li><strong>Size variation:</strong> Wide range from small crystals to large specimens</li>
+                        <li><strong>Recovery:</strong> Manual sorting often more effective than mechanical</li>
+                        <li><strong>Security:</strong> Strict protocols during sampling and evaluation</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Quality Assessment Parameters</h3>
+                    <h4>The 4 Cs</h4>
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <h4>Color</h4>
+                            <p>Most important factor for colored gemstones</p>
+                            <ul>
+                                <li>Hue (basic color)</li>
+                                <li>Tone (lightness/darkness)</li>
+                                <li>Saturation (intensity)</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Clarity</h4>
+                            <p>Presence/absence of inclusions</p>
+                            <ul>
+                                <li>Eye-clean preferred</li>
+                                <li>Some inclusions acceptable in colored stones</li>
+                                <li>Star stones: inclusions create effect</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Cut</h4>
+                            <p>Quality of faceting and proportions</p>
+                            <ul>
+                                <li>Maximizes brilliance</li>
+                                <li>Proper symmetry</li>
+                                <li>Cabochon vs faceted</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Carat Weight</h4>
+                            <p>Size of the gemstone (1 carat = 0.2 grams)</p>
+                            <ul>
+                                <li>Larger stones rarer</li>
+                                <li>Price increases exponentially</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h4>Additional Factors</h4>
+                    <ul>
+                        <li><strong>Durability:</strong> Hardness, toughness, stability</li>
+                        <li><strong>Rarity:</strong> Affects value significantly</li>
+                        <li><strong>Treatment:</strong> Natural vs treated (heat, irradiation)</li>
+                        <li><strong>Origin:</strong> Certain localities command premium (e.g., Kashmir sapphire)</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Challenges in Indian Gemstone Sector</h3>
+                    <ul>
+                        <li><strong>Unorganized mining:</strong> Lack of systematic exploration</li>
+                        <li><strong>Small-scale operations:</strong> Mostly artisanal mining</li>
+                        <li><strong>Limited mechanization:</strong> Traditional methods predominate</li>
+                        <li><strong>Geological data gaps:</strong> Insufficient detailed mapping</li>
+                        <li><strong>Investment:</strong> Low priority compared to metallic minerals</li>
+                        <li><strong>Processing:</strong> Limited cutting/polishing infrastructure in mining areas</li>
+                        <li><strong>Export focus:</strong> Much rough material exported for processing</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Techniques Tab -->
+            <div id="techniques" class="tab-content">
+                <h2>🔬 Exploration Techniques Summary</h2>
+                
+                <div class="mineral-card">
+                    <h3>Remote Sensing & Satellite Imagery</h3>
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <h4>Applications</h4>
+                            <ul>
+                                <li>Lithological mapping</li>
+                                <li>Structural lineament identification</li>
+                                <li>Alteration zone mapping</li>
+                                <li>Circular feature detection (pipes)</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Data Sources</h4>
+                            <ul>
+                                <li><strong>ASTER:</strong> Multi-spectral, SWIR bands</li>
+                                <li><strong>Landsat:</strong> Regional mapping</li>
+                                <li><strong>IRS-LISS:</strong> High resolution</li>
+                                <li><strong>Cartosat:</strong> Stereo DEM generation</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Techniques</h4>
+                            <ul>
+                                <li>Band ratios for mineral discrimination</li>
+                                <li>Principal Component Analysis</li>
+                                <li>FCC (False Color Composite)</li>
+                                <li>Spectral angle mapping</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Outputs</h4>
+                            <ul>
+                                <li>Seamless geological maps</li>
+                                <li>Structural framework</li>
+                                <li>Target area identification</li>
+                                <li>Drainage pattern analysis</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Geophysical Techniques</h3>
+                    <div class="accordion">
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Magnetic Surveys</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Principle:</strong> Measures variations in Earth's magnetic field due to magnetic minerals</p>
+                                <p><strong>Applications:</strong></p>
+                                <ul>
+                                    <li>Iron ore (magnetite) - strong response</li>
+                                    <li>Chromite - moderate response</li>
+                                    <li>Manganese - weak to moderate</li>
+                                    <li>Kimberlite pipes - circular anomalies</li>
+                                    <li>Structural mapping (faults, contacts)</li>
+                                </ul>
+                                <p><strong>Methods:</strong></p>
+                                <ul>
+                                    <li><strong>Aeromagnetic:</strong> Regional reconnaissance, 80-400m line spacing</li>
+                                    <li><strong>Ground magnetic:</strong> Detailed follow-up, 10-50m spacing</li>
+                                </ul>
+                                <p><strong>Instruments:</strong> Proton precession, cesium vapor, fluxgate magnetometers</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Gravity Surveys</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Principle:</strong> Measures variations in Earth's gravitational field due to density contrasts</p>
+                                <p><strong>Applications:</strong></p>
+                                <ul>
+                                    <li>Iron ore/chromite - gravity highs (high density)</li>
+                                    <li>Kimberlite pipes - gravity lows (low density)</li>
+                                    <li>Deep-seated structures</li>
+                                    <li>Basement topography</li>
+                                </ul>
+                                <p><strong>Survey type:</strong> Ground-based, station spacing 25-100m</p>
+                                <p><strong>Instruments:</strong> Gravimeters (LaCoste & Romberg, Scintrex)</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Electrical & EM Methods</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Resistivity Survey:</strong></p>
+                                <ul>
+                                    <li>Principle: Measures electrical resistance of rocks</li>
+                                    <li>Configurations: Wenner, Schlumberger, dipole-dipole</li>
+                                    <li>Applications: Sulfide deposits, groundwater, weathering profile</li>
+                                </ul>
+
+                                <p><strong>Induced Polarization (IP):</strong></p>
+                                <ul>
+                                    <li>Principle: Measures chargeability of minerals</li>
+                                    <li>Best for: Disseminated sulfide deposits (gold, base metals, PGE)</li>
+                                    <li>Time domain or frequency domain</li>
+                                </ul>
+
+                                <p><strong>Electromagnetic (EM):</strong></p>
+                                <ul>
+                                    <li>Methods: HLEM, VLEM, TDEM, Airborne EM</li>
+                                    <li>Best for: Massive sulfide deposits, conductive ore bodies</li>
+                                    <li>Advantages: Can penetrate cover, rapid survey</li>
+                                </ul>
+
+                                <p><strong>Self Potential (SP):</strong></p>
+                                <ul>
+                                    <li>Measures natural electrical potentials</li>
+                                    <li>Useful for sulfide ore bodies</li>
+                                    <li>Simple, low-cost method</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Radiometric Surveys</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Principle:</strong> Measures natural gamma radiation from K, Th, U</p>
+                                <p><strong>Applications:</strong></p>
+                                <ul>
+                                    <li>Lithological discrimination</li>
+                                    <li>Pegmatite mapping (high K)</li>
+                                    <li>Alteration zone identification</li>
+                                    <li>Potassic alteration around gold deposits</li>
+                                </ul>
+                                <p><strong>Method:</strong> Usually airborne surveys</p>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item">
+                            <div class="accordion-header" onclick="toggleAccordion(this)">
+                                <span>Seismic Methods</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="accordion-content">
+                                <p><strong>Principle:</strong> Measures seismic wave velocity variations</p>
+                                <p><strong>Applications:</strong></p>
+                                <ul>
+                                    <li>Delineate depth and geometry of deposits</li>
+                                    <li>Kimberlite pipe boundaries</li>
+                                    <li>Deep structural features</li>
+                                </ul>
+                                <p><strong>Methods:</strong> Reflection, refraction seismic</p>
+                                <p><strong>Note:</strong> High cost, used in advanced exploration stages</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Geochemical Exploration</h3>
+                    <h4>Sample Types</h4>
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <h4>Stream Sediment</h4>
+                            <ul>
+                                <li>Regional reconnaissance tool</li>
+                                <li>Drainage basin sampling</li>
+                                <li>Heavy mineral concentrates</li>
+                                <li>Trace upstream to source</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Soil Sampling</h4>
+                            <ul>
+                                <li>Systematic grid sampling</li>
+                                <li>Typical spacing: 25-200m</li>
+                                <li>B-horizon preferred</li>
+                                <li>Pathfinder element analysis</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Rock Sampling</h4>
+                            <ul>
+                                <li>Bedrock sampling (BRS)</li>
+                                <li>Chip/channel samples</li>
+                                <li>Alteration zone characterization</li>
+                                <li>Mineralization assessment</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>Indicator Minerals</h4>
+                            <ul>
+                                <li>KIMs for diamonds</li>
+                                <li>Chromite for PGE</li>
+                                <li>Specific to deposit type</li>
+                                <li>Heavy mineral separation</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <h4>Pathfinder Elements</h4>
+                    <table>
+                        <tr>
+                            <th>Target Mineral</th>
+                            <th>Pathfinder Elements</th>
+                        </tr>
+                        <tr>
+                            <td>Gold</td>
+                            <td>As, Sb, Ag, Cu, Pb, Zn, Bi, Te, W</td>
+                        </tr>
+                        <tr>
+                            <td>PGE</td>
+                            <td>Ni, Cu, Co, Cr, S</td>
+                        </tr>
+                        <tr>
+                            <td>Diamond (Kimberlite)</td>
+                            <td>Cr, Ni, Mg, Ba, Sr, Nb</td>
+                        </tr>
+                        <tr>
+                            <td>Chromite</td>
+                            <td>Cr, Ni, Co</td>
+                        </tr>
+                        <tr>
+                            <td>Gemstones (Pegmatite)</td>
+                            <td>Be, Li, Cs, Ta, Nb, Rb</td>
+                        </tr>
+                    </table>
+
+                    <h4>Analytical Methods</h4>
+                    <ul>
+                        <li><strong>ICP-MS:</strong> Multi-element analysis, ppb detection limits</li>
+                        <li><strong>ICP-AES:</strong> Major and trace elements</li>
+                        <li><strong>Fire Assay:</strong> Gold, PGE (most accurate)</li>
+                        <li><strong>XRF:</strong> Major elements, rapid analysis</li>
+                        <li><strong>AAS:</strong> Specific element analysis</li>
+                        <li><strong>INAA:</strong> Au, Ir, Rh analysis</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Drilling Techniques</h3>
+                    <h4>Drilling Methods</h4>
+                    <table>
+                        <tr>
+                            <th>Method</th>
+                            <th>Core Size</th>
+                            <th>Application</th>
+                            <th>Advantages</th>
+                        </tr>
+                        <tr>
+                            <td>Diamond Drilling</td>
+                            <td>BQ, NQ, HQ</td>
+                            <td>All mineral types</td>
+                            <td>Good core recovery, accurate sampling</td>
+                        </tr>
+                        <tr>
+                            <td>Reverse Circulation (RC)</td>
+                            <td>Chips</td>
+                            <td>Bulk minerals, large deposits</td>
+                            <td>Faster, cheaper, good sample</td>
+                        </tr>
+                        <tr>
+                            <td>Rotary Air Blast (RAB)</td>
+                            <td>Chips</td>
+                            <td>Reconnaissance drilling</td>
+                            <td>Very fast, low cost</td>
+                        </tr>
+                        <tr>
+                            <td>Large Diameter</td>
+                            <td>200-600mm</td>
+                            <td>Bulk sampling (diamond)</td>
+                            <td>Large sample volume</td>
+                        </tr>
+                    </table>
+
+                    <h4>Core Logging</h4>
+                    <ul>
+                        <li><strong>Lithology:</strong> Rock type, texture, mineralogy</li>
+                        <li><strong>Structure:</strong> Bedding, foliation, fractures, faults</li>
+                        <li><strong>Alteration:</strong> Type and intensity</li>
+                        <li><strong>Mineralization:</strong> Type, style, grade estimate</li>
+                        <li><strong>Geotechnical:</strong> RQD, fracture frequency</li>
+                        <li><strong>Photography:</strong> Wet and dry core photos</li>
+                    </ul>
+
+                    <h4>Sampling Protocol</h4>
+                    <ul>
+                        <li><strong>Interval:</strong> Varies by deposit type (0.5-2m typical)</li>
+                        <li><strong>Method:</strong> Half-core, quarter-core, or full core</li>
+                        <li><strong>Standards & Blanks:</strong> QA/QC samples (5-10%)</li>
+                        <li><strong>Duplicate samples:</strong> 10% for verification</li>
+                        <li><strong>Chain of custody:</strong> Maintain sample security</li>
+                    </ul>
+                </div>
+
+                <div class="mineral-card">
+                    <h3>Integrated Exploration Approach</h3>
+                    <h4>Sequential Workflow</h4>
+                    <ol>
+                        <li><strong>Desktop Study:</strong> Review existing data, literature, historical records</li>
+                        <li><strong>Remote Sensing:</strong> Satellite imagery analysis, target identification</li>
+                        <li><strong>Reconnaissance Mapping:</strong> Regional geology, field verification</li>
+                        <li><strong>Geochemical Survey:</strong> Stream sediment, soil sampling</li>
+                        <li><strong>Geophysical Survey:</strong> Identify anomalies, depth estimation</li>
+                        <li><strong>Detailed Mapping:</strong> Scale 1:10,000 or larger</li>
+                        <li><strong>Trenching/Pitting:</strong> Direct observation of mineralization</li>
+                        <li><strong>Scout Drilling:</strong> Test high-priority targets</li>
+                        <li><strong>Systematic Drilling:</strong> Delineate resource</li>
+                        <li><strong>Resource Estimation:</strong> Calculate tonnage and grade</li>
+                    </ol>
+
+                    <h4>Multi-disciplinary Integration</h4>
+                    <ul>
+                        <li>Combine geological, geochemical, geophysical data</li>
+                        <li>Use GIS for spatial analysis</li>
+                        <li>3D modeling of ore bodies</li>
+                        <li>Statistical analysis of datasets</li>
+                        <li>Regular review and target prioritization</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        function showTab(tabId) {
+            // Hide all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            // Show selected tab and highlight button
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Accordion functionality
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const isActive = content.classList.contains('active');
+            
+            // Close all accordions in the same parent
+            const parent = header.closest('.accordion');
+            const allContents = parent.querySelectorAll('.accordion-content');
+            const allHeaders = parent.querySelectorAll('.accordion-header');
+            
+            allContents.forEach(c => c.classList.remove('active'));
+            allHeaders.forEach(h => h.querySelector('span:last-child').textContent = '▼');
+            
+            // Toggle current accordion
+            if (!isActive) {
+                content.classList.add('active');
+                header.querySelector('span:last-child').textContent = '▲';
+            }
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            if (searchTerm.length < 2) {
+                // Clear highlights if search is too short
+                clearHighlights();
+                return;
+            }
+            
+            // Clear previous highlights
+            clearHighlights();
+            
+            // Search through all tab contents
+            const contents = document.querySelectorAll('.tab-content');
+            let foundResults = false;
+            
+            contents.forEach(content => {
+                const text = content.innerText.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    foundResults = true;
+                    
+                    // Highlight matching text
+                    highlightText(content, searchTerm);
+                }
+            });
+            
+            // Show first tab with results
+            if (foundResults && searchTerm.length > 0) {
+                for (let content of contents) {
+                    if (content.innerText.toLowerCase().includes(searchTerm)) {
+                        const tabId = content.id;
+                        
+                        // Switch to that tab
+                        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                        document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+                        
+                        content.classList.add('active');
+                        document.querySelector(`[onclick="showTab('${tabId}')"]`).classList.add('active');
+                        
+                        // Scroll to first highlight
+                        setTimeout(() => {
+                            const firstHighlight = document.querySelector('.highlight');
+                            if (firstHighlight) {
+                                firstHighlight.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }
+                        }, 100);
+                        
+                        break;
+                    }
+                }
+            }
+        });
+
+        function highlightText(element, searchTerm) {
+            const walker = document.createTreeWalker(
+                element,
+                NodeFilter.SHOW_TEXT,
+                null,
+                false
+            );
+            
+            const nodesToReplace = [];
+            let node;
+            
+            while (node = walker.nextNode()) {
+                if (node.nodeValue.toLowerCase().includes(searchTerm)) {
+                    nodesToReplace.push(node);
+                }
+            }
+            
+            nodesToReplace.forEach(node => {
+                const parent = node.parentNode;
+                if (parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE') return;
+                
+                const text = node.nodeValue;
+                const regex = new RegExp(`(${searchTerm})`, 'gi');
+                const parts = text.split(regex);
+                
+                const fragment = document.createDocumentFragment();
+                parts.forEach(part => {
+                    if (part.toLowerCase() === searchTerm.toLowerCase()) {
+                        const span = document.createElement('span');
+                        span.className = 'highlight';
+                        span.textContent = part;
+                        fragment.appendChild(span);
+                    } else {
+                        fragment.appendChild(document.createTextNode(part));
+                    }
+                });
+                
+                parent.replaceChild(fragment, node);
+            });
+        }
+
+        function clearHighlights() {
+            document.querySelectorAll('.highlight').forEach(highlight => {
+                const parent = highlight.parentNode;
+                parent.replaceChild(document.createTextNode(highlight.textContent), highlight);
+                parent.normalize();
+            });
+        }
+
+        // Initialize - show overview tab on load
+        window.addEventListener('load', function() {
+            document.getElementById('overview').classList.add('active');
+        });
+    </script>
+</body>
+</html>
